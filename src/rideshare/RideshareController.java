@@ -164,11 +164,15 @@ public class RideshareController {
 
 
     /**
-     * Displays the roadmap.
+     * Displays the roadmap of every car's upcoming stops.
      */
     public void handleRoadmapDisplay() {
-        // TODO: (roadmap view): display model.getCars() on the roadmap for Deliverable 5
-        view.displayMessage("Roadmap not implemented yet.");
+        if (!checkCarsExist()) {
+            return;
+        }
+
+        view.displayRoadmap(roadmapView.buildRoadmap(model.getCars(),
+            model.getElapsedMinutes()));
     }
 
 
