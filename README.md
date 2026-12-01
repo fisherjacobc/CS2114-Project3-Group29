@@ -15,54 +15,6 @@ VS Code will automatically compile for you, but if you wish to compile manually,
 
 To run tests, head to the Testing tab (looks like a beaker icon), and you can run the full suite of tests all at once and get a code coverage report.
 
-## Reflection
-
-### What changed from the spec
-- **`Node` and `Queue` are generic** so the same queue works for both the waiting line and the cars, and could be tested before `Passenger` existed
-- **`Queue` accepts `null`**, so null checks moved up into `Car` and `RideshareModel`, which know what a valid entry is
-- **Empty queues and cars return `null`** instead of throwing, since the spec contradicted itself and `null` is simpler for the controller to handle
-- **A full car isn't an exception**: the waiting line has no limit, and seat checks happen when assigning passengers to cars
-- **`Car` has no stored destination**: it reads the destination of its front passenger so it never goes out of date instead of trying to update the same value in two places
-- **`initializeCars` won't replace occupied cars**, so passengers can't be silently deleted
-- **Added `getElapsedMinutes()`** so the controller can display the clock
-- **Menu input is validated in the view and controller together**, and a quit option was added
-
-### Did the model stand alone?
-- Yes, the model classes never print or read input and don't depend on the view or controller
-- All existing tests run without the view or controller
-
-### What happened to the unknowns
-- **Queue behavior after emptying:** figured out and tested
-- **Testing the last drop-off:** tested for `Car`, still needs model-level tests
-- **What triggers drop-offs:** for now the user drops off passengers manually, and clock-driven drop-offs are planned
-- **Assigning passengers to cars:** passengers fill the lowest-numbered car with a free seat
-- **Estimating arrival times:** each stop takes a random time between a set minimum and maximum, and the estimate is shown as that range
-
-### What doesn't work yet
-- The roadmap view is only a placeholder
-   - Arrival-time estimates aren't shown yet.
-
-### How did your design absorb the change?
-- `Car`: each car's stop countdown and drop-offs triggered by time (model)
-- `RideshareModel.updateTravelTime`: advances every car's countdown along with the clock (model)
-- `RideshareController`: Menu choice 8 now reads a number of minutes, and handleTimeSimulation calls the model and works out who was dropped off
-- `RideshareView`: new displayTimeSimulation method, and "(Inactive)" was removed from the menu
-
-### Did the change cross the model/view line?
-We touched only the four places we originally mentioned (`Car`, `updateTravelTime`, the controller's time simulation parts, and one new view method). `Queue`, `Node`, `Passenger` and manual drop-offs weren't affected.
-
-### What changed from your D3 plan?
-- Negative minutes are rejected by the model and shown as an error.
-- Input that isn't a whole number makes the view ask again.
-- Zero minutes is allowed and shows the clock without any drop-offs.
-- We now handle the case where no cars exist, filled the remaining `Queue` test gaps, reject `null` in the controller, and handle end of input (Ctrl+D) without crashing.
-- The console UI view was reworked to be much more appealing
-
-### What would make the next feature cheaper?
-Our next feature(s) (the roadmap and arrival-time estimates) both need new screens and more information from the model. 
-- Right now `updateTravelTime` only changes the clock, so the controller takes a snapshot of every car before and after and compares them to work out who was dropped off. If `updateTravelTime` returned the drop-offs itself, the controller wouldn't need that comparison code, and arrival-time estimates could use the same result instead of adding a second snapshot.
-- A lot of different areas/methods, such as `displayPassengers`, `displayCars` and `displayTimeSimulation` each use the same style box with width and other calculations. A single `displayBox(title, lines)` method would turn each new screen, like the roadmap, into a few lines of building the text.
-
 ## Next Steps
 
 ### Finishing the Final Build
@@ -162,9 +114,11 @@ Return to the program and enter `0` to quit.
 | rideshare.RideshareView | Jacob revamped the view to look cleaner. |
 | README.md | Jacob updated the main README content. Aishwarya drafted Deliverable 4 attribution. |
 
+#### Deliverable 5
+
 ### GenAI
 #### Deliverable 3
 GenAI was used in part for the initial programming of the `RideshareModel` class. The output was modified and thoroughly reviewed by Aishwarya.
 #### Deliverable 4
 Aishwarya used GenAI to help write the `RideshareModelTest` and `RideshareControllerTest` classes, including tests for normal behavior and invalid input. Before using the code, Aishwarya thoroughly reviewed it and made changes as needed to make sure it matched the project.
-
+#### Deliverable 5
