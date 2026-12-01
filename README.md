@@ -115,6 +115,13 @@ Return to the program and enter `0` to quit.
 | README.md | Jacob updated the main README content. Aishwarya drafted Deliverable 4 attribution. |
 
 #### Deliverable 5
+| File | Attribution |
+| ---- | ----------- |
+| util.Car | Aishwarya updated the class to support countdowns and automatic passenger drop offs. |
+| rideshare.RideshareModel | Aishwarya updated the model to advance all cars and record automatic drop offs. |
+| util.CarTest | Aishwarya added tests for the countdown, automatic drop-offs, and invalid time input. |
+| rideshare.RideshareModelTest | Aishwarya added tests with GenAI assistance and reviewed and edited them before use. |
+
 
 ### GenAI
 #### Deliverable 3
@@ -122,3 +129,4 @@ GenAI was used in part for the initial programming of the `RideshareModel` class
 #### Deliverable 4
 Aishwarya used GenAI to help write the `RideshareModelTest` and `RideshareControllerTest` classes, including tests for normal behavior and invalid input. Before using the code, Aishwarya thoroughly reviewed it and made changes as needed to make sure it matched the project.
 #### Deliverable 5
+Aishwarya used GenAI to help write tests for the RideshareModelTest class for clock driven drop offs, drop off history, and invalid time input. Before using the tests, Aishwarya thoroughly reviewed and edited the tests to make sure they matched the project.
