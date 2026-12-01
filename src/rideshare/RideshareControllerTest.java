@@ -324,15 +324,37 @@ public class RideshareControllerTest {
     }
 
     /**
-     * Checks the current roadmap placeholder message.
+     * Checks that the roadmap shows an error when no cars exist.
+     */
+    @Test
+    public void testRoadmapDisplayNoCars() {
+        controller.handleRoadmapDisplay();
+
+        assertEquals(0, view.roadmapDisplays);
+        assertEquals(1, view.errors.size());
+        assertTrue(view.errors.get(0).startsWith("No cars have been set up"));
+    }
+
+    /**
+     * Checks that the roadmap shows each car and its passengers' stops.
      */
     @Test
     public void testRoadmapDisplay() {
+        model.initializeCars(2, 2);
+        model.addPassenger("Maya", "Library");
+        model.loadPassengerInCar();
+        // Stops take at least Car.MIN_STOP_MINUTES, so 1 minute drops no one
+        model.updateTravelTime(1);
+
         controller.handleRoadmapDisplay();
 
-        assertEquals(
-            "Roadmap not implemented yet.",
-            view.messages.get(0));
+        assertEquals(1, view.roadmapDisplays);
+        assertEquals("Clock: 1 minute(s) elapsed.", view.shownRoadmap.get(0));
+        assertTrue(view.shownRoadmap.contains("Car 1 (1/2)"));
+        assertTrue(view.shownRoadmap.contains("Car 2 (0/2)"));
+        assertTrue(view.shownRoadmap.stream()
+            .anyMatch(line -> line.contains("Maya => Library")));
+        assertTrue(view.errors.isEmpty());
     }
 
     /**
@@ -361,14 +383,14 @@ public class RideshareControllerTest {
         model.initializeCars(1, 2);
         model.addPassenger("Maya", "Library");
         model.loadPassengerInCar();
-        model.updateTravelTime(5);
+        model.updateTravelTime(1);
 
         controller.handleTimeSimulation(0);
 
-        assertEquals(5L, model.getElapsedMinutes());
+        assertEquals(1L, model.getElapsedMinutes());
         assertEquals(1, view.timeDisplays);
         assertEquals(0, view.shownMinutesAdvanced);
-        assertEquals(5L, view.shownTotalMinutes);
+        assertEquals(1L, view.shownTotalMinutes);
         assertTrue(view.shownDropOffs.isEmpty());
         assertTrue(view.errors.isEmpty());
         assertEquals(1, model.getCarById(1).getPassengers().size());
@@ -440,7 +462,7 @@ public class RideshareControllerTest {
     }
 
     /**
-     * Checks the display and placeholder menu options.
+     * Checks the display menu options.
      */
     @Test
     public void testMenuDisplayActions() {
@@ -453,10 +475,10 @@ public class RideshareControllerTest {
 
         assertEquals(1, view.passengerDisplays);
         assertEquals(1, view.carDisplays);
-        assertEquals(
-            "Roadmap not implemented yet.",
-            view.messages.get(0));
-        assertEquals(1, view.messages.size());
+        assertEquals(0, view.roadmapDisplays);
+        assertEquals(1, view.errors.size());
+        assertTrue(view.errors.get(0).startsWith("No cars have been set up"));
+        assertEquals(0, view.messages.size());
         assertEquals(1, view.timeDisplays);
         assertEquals(10L, model.getElapsedMinutes());
         assertEquals(1, view.inputReads);
@@ -563,6 +585,9 @@ public class RideshareControllerTest {
         private long shownTotalMinutes;
         private Map<Integer, List<Passenger>> shownDropOffs;
 
+        private int roadmapDisplays;
+        private List<String> shownRoadmap;
+
         /**
          * Supplies input lines for the controller to read.
          *
@@ -618,6 +643,12 @@ public class RideshareControllerTest {
         public void displayCars(List<Car> cars) {
             carDisplays++;
             shownCars = new ArrayList<>(cars);
+        }
+
+        @Override
+        public void displayRoadmap(List<String> lines) {
+            roadmapDisplays++;
+            shownRoadmap = new ArrayList<>(lines);
         }
 
         @Override
