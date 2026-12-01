@@ -11,7 +11,7 @@ import util.*;
  * Tests the RideshareModel class without using controller or view classes.
  * 
  * @author Aishwarya Shah
- * @version 17 Nov 2026
+ * @version 1 Dec 2026
  */
 
 public class RideshareModelTest {

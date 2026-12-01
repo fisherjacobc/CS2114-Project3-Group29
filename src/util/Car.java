@@ -8,7 +8,7 @@ import java.util.Random;
  * Represents a car with a FIFO passenger queue.
  * 
  * @author Aishwarya Shah aishwaryashah28
- * @version 10 Nov 2026
+ * @version 1 Dec 2026
  */
 public class Car {
     public static final int MIN_STOP_MINUTES = 2;
