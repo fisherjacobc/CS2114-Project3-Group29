@@ -169,4 +169,98 @@ public class CarTest {
         assertEquals(List.of(jacob, aishwarya), car.getPassengers());
         assertEquals(2, car.getPassengerQueue().size());
     }
+
+    /**
+     * Tests use the car's actual countdown instead of assuming a particular random number
+     */
+    @Test
+    public void testTravelTimerStartsAndContinues() {
+        Car car = new Car(1, 2);
+        Passenger first = new Passenger("Maya", "Library");
+
+        assertEquals(0, car.getMinutesUntilNextStop());
+
+        car.loadPassenger(first);
+        int duration = car.getMinutesUntilNextStop();
+
+        assertTrue(duration >= Car.MIN_STOP_MINUTES);
+        assertTrue(duration <= Car.MAX_STOP_MINUTES);
+
+        car.loadPassenger(new Passenger("Sam", "Gym"));
+
+        // Adding another passenger must not reset the timer.
+        assertEquals(duration, car.getMinutesUntilNextStop());
+
+        assertTrue(car.advanceTime(duration - 1).isEmpty());
+        assertEquals(1, car.getMinutesUntilNextStop());
+
+        assertSame(first, car.advanceTime(1).get(0));
+        assertEquals(1, car.getPassengers().size());
+    }
+    /**
+     * Tests that a large time advance drops off all passengers in order
+     * and leaves the car empty with zero timer
+     */
+    @Test
+    public void testLargeTimeAdvanceDropsEveryoneInOrder() {
+        Car car = new Car(1, 2);
+        Passenger first = new Passenger("Maya", "Library");
+        Passenger second = new Passenger("Sam", "Gym");
+
+        car.loadPassenger(first);
+        car.loadPassenger(second);
+
+        java.util.List<Passenger> result =
+            car.advanceTime(2 * Car.MAX_STOP_MINUTES);
+
+        assertEquals(2, result.size());
+        assertSame(first, result.get(0));
+        assertSame(second, result.get(1));
+        assertTrue(car.isEmpty());
+        assertEquals(0, car.getMinutesUntilNextStop());
+    }
+    /**
+     * Tests that manually dropping off passengers updates the timer correctly
+     * and resets it to zero when the car is empty
+     */
+    @Test
+    public void testManualDropOffUpdatesTimer() {
+        Car car = new Car(1, 2);
+        car.loadPassenger(new Passenger("Maya", "Library"));
+        car.loadPassenger(new Passenger("Sam", "Gym"));
+
+        car.dropOffPassenger();
+
+        assertTrue(car.getMinutesUntilNextStop()
+            >= Car.MIN_STOP_MINUTES);
+        assertTrue(car.getMinutesUntilNextStop()
+            <= Car.MAX_STOP_MINUTES);
+
+        car.dropOffPassenger();
+
+        assertTrue(car.isEmpty());
+        assertEquals(0, car.getMinutesUntilNextStop());
+    }
+    /**
+     * Tests that advanceTime rejects negative minuete and does not change the timer or passengers
+     * when the car is empty or when zero minutes are advanced
+     */
+    @Test
+    public void testZeroNegativeAndEmptyTravelTime() {
+        Car car = new Car(1, 1);
+
+        assertTrue(car.advanceTime(100).isEmpty());
+
+        car.loadPassenger(new Passenger("Maya", "Library"));
+        int before = car.getMinutesUntilNextStop();
+
+        assertTrue(car.advanceTime(0).isEmpty());
+        assertEquals(before, car.getMinutesUntilNextStop());
+
+        assertThrows(IllegalArgumentException.class,
+            () -> car.advanceTime(-1));
+
+        assertEquals(before, car.getMinutesUntilNextStop());
+        assertEquals(1, car.getPassengers().size());
+    }
 }

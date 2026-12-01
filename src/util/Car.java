@@ -2,6 +2,7 @@ package util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Represents a car with a FIFO passenger queue.
@@ -10,9 +11,14 @@ import java.util.List;
  * @version 10 Nov 2026
  */
 public class Car {
+    public static final int MIN_STOP_MINUTES = 2;
+    public static final int MAX_STOP_MINUTES = 5;
+
     private int carId;
     private Queue<Passenger> passengerQueue;
     private int capacity;
+    private int minutesUntilNextStop;
+    private Random random;
 
     /**
      * Creates an empty car.
@@ -30,6 +36,8 @@ public class Car {
         this.carId = carId;
         this.capacity = capacity;
         passengerQueue = new Queue<>();
+        random = new Random();
+        minutesUntilNextStop = 0;
     }
 
     /**
@@ -51,11 +59,13 @@ public class Car {
     }
 
     /**
-     * Returns the internal queue for model operations.
+     * Returns the passenger queue.
+     * Use loadPassenger and dropOffPassenger to change passengers
+     * so the timer stays correct.
      *
      * @return the passenger queue
      */
-    public Queue getPassengerQueue() {
+    public Queue<Passenger> getPassengerQueue() {
         return passengerQueue;
     }
 
@@ -70,12 +80,18 @@ public class Car {
             return false;
         }
 
+        boolean wasEmpty = isEmpty();
         passengerQueue.enqueue(passenger);
+
+        if (wasEmpty) {
+            startNextStop();
+        }
+
         return true;
     }
 
     /**
-     * Removes the passenger who entered first.
+     * Removes the passenger who entered first and updates the timer.
      *
      * @return the removed passenger, or null if empty
      */
@@ -84,7 +100,63 @@ public class Car {
             return null;
         }
 
-        return passengerQueue.dequeue();
+        Passenger passenger = passengerQueue.dequeue();
+        startNextStop();
+        return passenger;
+    }
+
+    /**
+     * Starts a timer for the next passenger, or clears it
+     * when the car is empty.
+     */
+    private void startNextStop() {
+        if (isEmpty()) {
+            minutesUntilNextStop = 0;
+        }
+        else {
+            minutesUntilNextStop = MIN_STOP_MINUTES
+                + random.nextInt(
+                    MAX_STOP_MINUTES - MIN_STOP_MINUTES + 1);
+        }
+    }
+
+    /**
+     * Returns the time remaining until the next stop.
+     *
+     * @return remaining minutes, or zero if empty
+     */
+    public int getMinutesUntilNextStop() {
+        return minutesUntilNextStop;
+    }
+
+    /**
+     * Advances this car and drops off passengers as stops are reached.
+     * Leftover time is applied to the next stop.
+     *
+     * @param minutesElapsed the minutes to advance
+     * @return passengers dropped off during this time, in FIFO order
+     * @throws IllegalArgumentException if minutes are negative
+     */
+    public List<Passenger> advanceTime(int minutesElapsed) {
+        if (minutesElapsed < 0) {
+            throw new IllegalArgumentException(
+                "Elapsed minutes cannot be negative.");
+        }
+
+        List<Passenger> droppedOff = new ArrayList<>();
+        int remainingTime = minutesElapsed;
+
+        while (!isEmpty()
+            && remainingTime >= minutesUntilNextStop) {
+            remainingTime -= minutesUntilNextStop;
+            droppedOff.add(dropOffPassenger());
+        }
+
+        if (!isEmpty()) {
+            minutesUntilNextStop -= remainingTime;
+        }
+
+        return droppedOff;
     }
 
     /**

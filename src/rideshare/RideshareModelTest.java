@@ -478,4 +478,89 @@ public class RideshareModelTest {
 
         assertEquals(2147483648L, model.getElapsedMinutes());
     }
+
+    /**
+     * Checks that cars travel together and drop-offs are recorded
+     */
+    @Test
+    public void testTimeAdvancesCarsTogetherAndRecordsHistory() {
+        RideshareModel model = new RideshareModel();
+        model.initializeCars(2, 1);
+
+        model.addPassenger("Maya", "Library");
+        model.addPassenger("Sam", "Gym");
+        model.loadPassengerInCar();
+        model.loadPassengerInCar();
+
+        int firstTime =
+            model.getCarById(1).getMinutesUntilNextStop();
+        int secondTime =
+            model.getCarById(2).getMinutesUntilNextStop();
+
+        model.updateTravelTime(Car.MAX_STOP_MINUTES);
+
+        assertTrue(model.getCarById(1).isEmpty());
+        assertTrue(model.getCarById(2).isEmpty());
+        assertEquals(2, model.getDroppedOffPassengers().size());
+        assertEquals((long)Car.MAX_STOP_MINUTES,
+            model.getElapsedMinutes());
+
+        String expectedFirst =
+            firstTime <= secondTime ? "Maya" : "Sam";
+
+        assertEquals(expectedFirst,
+            model.getDroppedOffPassengers().get(0).getName());
+
+        model.updateTravelTime(10);
+
+        assertEquals(2, model.getDroppedOffPassengers().size());
+    }
+
+    /**
+     * Checks that waiting passengers are not loaded automatically
+     */
+    @Test
+    public void testTimeDoesNotAutomaticallyLoadWaitingPassengers() {
+        RideshareModel model = new RideshareModel();
+        model.initializeCars(1, 1);
+
+        model.addPassenger("Maya", "Library");
+        model.addPassenger("Sam", "Gym");
+        model.loadPassengerInCar();
+
+        model.updateTravelTime(Car.MAX_STOP_MINUTES);
+
+        assertTrue(model.getCarById(1).isEmpty());
+        assertEquals(1, model.getWaitingCount());
+        assertEquals("Sam",
+            model.getWaitingPassengers().get(0).getName());
+        assertEquals(1, model.getDroppedOffPassengers().size());
+    }
+
+    /**
+     * Checks that negative time is rejected without changing data
+     */
+    @Test
+    public void testNegativeTimePreservesModelState() {
+        RideshareModel model = new RideshareModel();
+        model.initializeCars(1, 1);
+
+        model.addPassenger("Maya", "Library");
+        model.loadPassengerInCar();
+
+        int before =
+            model.getCarById(1).getMinutesUntilNextStop();
+
+        assertThrows(IllegalArgumentException.class,
+            () -> model.updateTravelTime(-1));
+
+        assertEquals(0L, model.getElapsedMinutes());
+        assertEquals(before,
+            model.getCarById(1).getMinutesUntilNextStop());
+        assertEquals(1,
+            model.getCarById(1).getPassengers().size());
+        assertTrue(model.getDroppedOffPassengers().isEmpty());
+    }
+
+
 }

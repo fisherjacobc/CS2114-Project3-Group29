@@ -161,7 +161,8 @@ public class RideshareModel {
     }
 
     /**
-     * Advances the simulation clock.
+     * Drop offs are recorded in time order. When cars reach stops
+     * together, the lower numbered car is recorded first.
      *
      * @param minutesElapsed the minutes to add
      * @throws IllegalArgumentException if minutes are negative
@@ -170,6 +171,32 @@ public class RideshareModel {
         if (minutesElapsed < 0) {
             throw new IllegalArgumentException(
                 "Elapsed minutes cannot be negative.");
+        }
+
+        int remainingTime = minutesElapsed;
+
+        while (remainingTime > 0) {
+            int timeStep = remainingTime;
+            boolean hasPassengers = false;
+
+            for (Car car : cars) {
+                if (!car.isEmpty()) {
+                    hasPassengers = true;
+                    timeStep = Math.min(
+                        timeStep, car.getMinutesUntilNextStop());
+                }
+            }
+
+            if (!hasPassengers) {
+                break;
+            }
+
+            for (Car car : cars) {
+                droppedOffPassengers.addAll(
+                    car.advanceTime(timeStep));
+            }
+
+            remainingTime -= timeStep;
         }
 
         elapsedMinutes += minutesElapsed;
