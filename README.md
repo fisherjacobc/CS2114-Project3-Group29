@@ -15,31 +15,7 @@ VS Code will automatically compile for you, but if you wish to compile manually,
 
 To run tests, head to the Testing tab (looks like a beaker icon), and you can run the full suite of tests all at once and get a code coverage report.
 
-## Next Steps
-
-### Finishing the Final Build
-1. Run and review the model and controller tests, then fix any failures. *(Owner: Aishwarya)*
-2. Write the Roadmap View *(Owner: Jacob)*
-3. Walk through the full program together, including bad inputs *(Owner: Jacob and Aishwarya)*
-
-### Change feature: drop-offs driven by the clock
-- **What it is:** each stop takes a random amount of time between a set minimum and maximum (X to Y), and advancing the clock drops off passengers as stops are reached
-- **Why it's not trivial:** each car needs its own countdown, one time step can cause many drop-offs, and the results need to reach the view
-- **What it touches:** `Car`, `RideshareModel.updateTravelTime`, the controller's time simulation, and a new view method for showing drop-offs
-- **What shouldn't change:** `Queue`, `Node`, `Passenger`, and manual drop-offs
-- *(Owner: Aishwarya for the model; Jacob for the controller and view)*
-
-### Stretch goals (ALL comitted)
-- **Committed: multiple cars**, which already works but needs tests *(Owner: Aishwarya)*
-- **Committed: time simulation**, as the change feature above
-- **Committed: simple roadmap view** showing each car's upcoming stops *(Owner: Jacob and Aishwarya)*
-- **Committed: arrival-time estimates**, shown as a range: a passenger *n* stops away arrives in a random amount of time, with the actual time picked at random within each stop's range
-
-### New tests needed
-- **`CarTest`** for clock-driven drop-offs *(Owner: Aishwarya)*
-- Look into tests for the controller and/or view classes *(Owner: Jacob and Aishwarya)*
-
-### Three-Minute Demo
+## Three-Minute Demo
 
 **0:00–0:20 — Introduce the project**
 
@@ -121,6 +97,11 @@ Return to the program and enter `0` to quit.
 | rideshare.RideshareModel | Aishwarya updated the model to advance all cars and record automatic drop offs. |
 | util.CarTest | Aishwarya added tests for the countdown, automatic drop-offs, and invalid time input. |
 | rideshare.RideshareModelTest | Aishwarya added tests with GenAI assistance and reviewed and edited them before use. |
+| rideshare.RideshareController | Jacob connected the RideshareController to the RoadmapView. |
+| rideshare.RideshareControllerTest | Jacob added some tests that coorespond with linking the RideshareController and the RoadmapView. |
+| rideshare.RideshareView | Jacob consolidated the box methods and streamlined them. |
+| rideshare.RoadmapView | Jacob implemented the roadmap view functionalities. |
+| README.md | Aishwarya and Jacob worked on updating the README content for the final deliverable. |
 
 
 ### GenAI
