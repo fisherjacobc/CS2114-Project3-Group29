@@ -115,16 +115,7 @@ public class RideshareView {
      *            the message to print
      */
     public void displayMessage(String message) {
-        Main.clearScreen();
-
-        int width = Math.max(message.length() + 2, 13);
-        System.out.println("┌──Message" + "─".repeat(width - 9) + "┐");
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("│ " + message + " │");
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("└" + "─".repeat(width) + "┘");
-
-        Main.pause(scanner);
+        displayBox("Message", List.of(message));
     }
 
 
@@ -135,16 +126,7 @@ public class RideshareView {
      *            the error to print
      */
     public void displayError(String message) {
-        Main.clearScreen();
-
-        int width = Math.max(message.length() + 2, 11);
-        System.out.println("┌──Error" + "─".repeat(width - 7) + "┐");
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("│ " + message + " │");
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("└" + "─".repeat(width) + "┘");
-
-        Main.pause(scanner);
+        displayBox("Error", List.of(message));
     }
 
 
@@ -174,22 +156,7 @@ public class RideshareView {
             addPassengerLines(lines, car.getPassengers());
         }
 
-        Main.clearScreen();
-
-        int width = 16;
-        for (String line : lines) {
-            width = Math.max(width, line.length() + 2);
-        }
-
-        System.out.println("┌──Passengers" + "─".repeat(width - 12) + "┐");
-        System.out.println("│" + " ".repeat(width) + "│");
-        for (String line : lines) {
-            System.out.println("│ " + line + " ".repeat(width - line.length() - 1)
-                + "│");
-        }
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("└" + "─".repeat(width) + "┘");
-        Main.pause(scanner);
+        displayBox("Passengers", lines);
     }
 
 
@@ -212,22 +179,7 @@ public class RideshareView {
                 + " seats filled");
         }
 
-        Main.clearScreen();
-
-        int width = 10;
-        for (String line : lines) {
-            width = Math.max(width, line.length() + 2);
-        }
-
-        System.out.println("┌──Cars" + "─".repeat(width - 6) + "┐");
-        System.out.println("│" + " ".repeat(width) + "│");
-        for (String line : lines) {
-            System.out.println("│ " + line + " ".repeat(width - line.length() - 1)
-                + "│");
-        }
-        System.out.println("│" + " ".repeat(width) + "│");
-        System.out.println("└" + "─".repeat(width) + "┘");
-        Main.pause(scanner);
+        displayBox("Cars", lines);
     }
 
 
@@ -268,14 +220,40 @@ public class RideshareView {
             }
         }
 
+        displayBox("Time", lines);
+    }
+
+
+    /**
+     * Prints the roadmap.
+     *
+     * @param lines
+     *            the roadmap lines built by RoadmapView
+     */
+    public void displayRoadmap(List<String> lines) {
+        displayBox("Roadmap", lines);
+    }
+
+
+    /**
+     * Clears the screen, prints the lines inside a titled box, then waits
+     * for Enter.
+     *
+     * @param title
+     *            the title shown in the top border
+     * @param lines
+     *            the lines to print inside the box
+     */
+    public void displayBox(String title, List<String> lines) {
         Main.clearScreen();
 
-        int width = 10;
+        int width = title.length() + 6;
         for (String line : lines) {
             width = Math.max(width, line.length() + 2);
         }
 
-        System.out.println("┌──Time" + "─".repeat(width - 6) + "┐");
+        System.out.println("┌──" + title + "─".repeat(width - title.length() - 2)
+            + "┐");
         System.out.println("│" + " ".repeat(width) + "│");
         for (String line : lines) {
             System.out.println("│ " + line + " ".repeat(width - line.length() - 1)
